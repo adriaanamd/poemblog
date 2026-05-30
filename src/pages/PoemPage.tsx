@@ -1,22 +1,60 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchPoem, type Poem } from "@/services/poems";
-import { useParams, Link } from "react-router-dom";
+import { fetchPoem, fetchPoems, type Poem } from "@/services/poems";
+import { useEffect } from "react";
+import { useNavigate, useParams, Link } from "react-router-dom";
 import { ArrowLeft, Feather } from "lucide-react";
+import { slugify } from "@/lib/utils";
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function formatPublishedDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Date unavailable"
+    : date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
+}
 
 const PoemPage = () => {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
   const { data: poem, isLoading } = useQuery<Poem>({
-    queryKey: ["poem", id],
-    queryFn: () => fetchPoem(id!),
-    enabled: !!id,
+    queryKey: ["poem", slug],
+    queryFn: async () => {
+      if (!slug) {
+        throw new Error("Missing poem identifier");
+      }
+
+      if (UUID_PATTERN.test(slug)) {
+        return fetchPoem(slug);
+      }
+
+      const poems = await fetchPoems();
+      const match = poems.find((item) => item.slug === slug || slugify(item.title) === slug);
+      if (!match) {
+        throw new Error("Failed to fetch poem");
+      }
+
+      return match;
+    },
+    enabled: !!slug,
   });
+
+  const canonicalSlug = poem ? poem.slug || slugify(poem.title ?? "") : null;
+
+  useEffect(() => {
+    if (slug && canonicalSlug && slug !== canonicalSlug) {
+      navigate(`/poem/${canonicalSlug}`, { replace: true });
+    }
+  }, [canonicalSlug, navigate, slug]);
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-page relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/60 to-slate-950/90" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_12%,rgba(245,158,11,0.18),transparent_38%),radial-gradient(circle_at_18%_82%,rgba(251,146,60,0.2),transparent_32%)]" />
-        <div className="relative z-10 min-h-screen flex items-center justify-center">
+      <div className="admin-shell min-h-screen bg-page">
+        <div className="admin-shell-overlay relative z-10 min-h-screen flex items-center justify-center">
           <Feather className="h-8 w-8 text-amber-300 animate-pulse" />
         </div>
       </div>
@@ -25,10 +63,8 @@ const PoemPage = () => {
 
   if (!poem) {
     return (
-      <div className="min-h-screen bg-page relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/60 to-slate-950/90" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_12%,rgba(245,158,11,0.18),transparent_38%),radial-gradient(circle_at_18%_82%,rgba(251,146,60,0.2),transparent_32%)]" />
-        <div className="relative z-10 min-h-screen flex items-center justify-center">
+      <div className="admin-shell min-h-screen bg-page">
+        <div className="admin-shell-overlay relative z-10 min-h-screen flex items-center justify-center">
           <p className="text-amber-100/80">Poem not found.</p>
         </div>
       </div>
@@ -36,10 +72,8 @@ const PoemPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-page relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/65 to-slate-950/95" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_52%_8%,rgba(245,158,11,0.17),transparent_35%),radial-gradient(circle_at_14%_84%,rgba(251,146,60,0.26),transparent_30%),radial-gradient(circle_at_82%_80%,rgba(59,130,246,0.14),transparent_38%)]" />
-      <div className="relative z-10 min-h-screen backdrop-blur-[1.5px]">
+    <div className="admin-shell min-h-screen bg-page">
+      <div className="admin-shell-overlay relative z-10 min-h-screen">
         <div className="mx-auto w-full max-w-3xl px-4 pt-6 md:pt-8">
           <Link
             to="/"
@@ -67,18 +101,13 @@ const PoemPage = () => {
               {poem.title}
             </h1>
             <p className="font-ui text-amber-100/65 tracking-wide">
-              by {poem.author} ·{" "}
-              {new Date(poem.created_at).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
+              by {poem.author || "Unknown author"} · {formatPublishedDate(poem.created_at)}
             </p>
           </header>
 
           <div className="glass-panel rounded-xl p-8 md:p-12 border-amber-100/15 bg-slate-950/45 shadow-[0_10px_45px_rgba(2,6,23,0.75)]">
-            <div className="poem-content text-amber-50/90 text-lg leading-relaxed">
-              {poem.content}
+            <div className="poem-content whitespace-pre-wrap text-amber-50/90 text-lg leading-relaxed">
+              {poem.content?.trim() || "This poem is missing its content."}
             </div>
           </div>
         </article>

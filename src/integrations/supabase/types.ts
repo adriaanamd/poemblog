@@ -7,8 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "14.4"
   }
@@ -22,6 +20,7 @@ export type Database = {
           excerpt: string | null
           id: string
           image_url: string | null
+          slug: string
           published: boolean
           title: string
           updated_at: string
@@ -33,6 +32,7 @@ export type Database = {
           excerpt?: string | null
           id?: string
           image_url?: string | null
+          slug?: string
           published?: boolean
           title: string
           updated_at?: string
@@ -44,6 +44,7 @@ export type Database = {
           excerpt?: string | null
           id?: string
           image_url?: string | null
+          slug?: string
           published?: boolean
           title?: string
           updated_at?: string

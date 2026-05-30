@@ -6,8 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { ConfirmModal } from "@/components/Modals";
 import { ArrowLeft, Upload, X } from "lucide-react";
 import { toast } from "sonner";
+import { slugify } from "@/lib/utils";
 
 interface PoemEditorProps {
   poem: Poem | null;
@@ -18,12 +20,15 @@ interface PoemEditorProps {
 
 const PoemEditor = ({ poem, onSave, onCancel, saving }: PoemEditorProps) => {
   const [title, setTitle] = useState(poem?.title || "");
+  const [slug, setSlug] = useState(poem?.slug || slugify(poem?.title || ""));
+  const [slugEdited, setSlugEdited] = useState(Boolean(poem?.slug));
   const [content, setContent] = useState(poem?.content || "");
   const [author, setAuthor] = useState(poem?.author || "");
   const [excerpt, setExcerpt] = useState(poem?.excerpt || "");
   const [published, setPublished] = useState(poem?.published || false);
   const [imageUrl, setImageUrl] = useState(poem?.image_url || "");
   const [uploading, setUploading] = useState(false);
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -43,7 +48,33 @@ const PoemEditor = ({ poem, onSave, onCancel, saving }: PoemEditorProps) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({ title, content, author, excerpt: excerpt || null, image_url: imageUrl || null, published });
+    onSave({
+      title,
+      slug: slugify(slug || title),
+      content,
+      author,
+      excerpt: excerpt || null,
+      image_url: imageUrl || null,
+      published,
+    });
+  };
+
+  const hasUnsavedChanges =
+    title !== (poem?.title ?? "") ||
+    slug !== (poem?.slug ?? slugify(poem?.title || "")) ||
+    content !== (poem?.content ?? "") ||
+    author !== (poem?.author ?? "") ||
+    excerpt !== (poem?.excerpt ?? "") ||
+    published !== (poem?.published ?? false) ||
+    imageUrl !== (poem?.image_url ?? "");
+
+  const handleCancel = () => {
+    if (hasUnsavedChanges) {
+      setShowDiscardConfirm(true);
+      return;
+    }
+
+    onCancel();
   };
 
   return (
@@ -54,7 +85,7 @@ const PoemEditor = ({ poem, onSave, onCancel, saving }: PoemEditorProps) => {
             <Button
               variant="ghost"
               size="icon"
-              onClick={onCancel}
+              onClick={handleCancel}
               className="text-amber-100 hover:bg-slate-900/35"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -71,9 +102,28 @@ const PoemEditor = ({ poem, onSave, onCancel, saving }: PoemEditorProps) => {
               <Label className="font-ui text-sm text-amber-100/80">Title</Label>
               <Input
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  const nextTitle = e.target.value;
+                  setTitle(nextTitle);
+                  if (!slugEdited) {
+                    setSlug(slugify(nextTitle));
+                  }
+                }}
                 className="admin-editor-input mt-1 font-heading text-lg"
                 placeholder="The Road Not Taken..."
+                required
+              />
+            </div>
+            <div>
+              <Label className="font-ui text-sm text-amber-100/80">Slug</Label>
+              <Input
+                value={slug}
+                onChange={(e) => {
+                  setSlugEdited(true);
+                  setSlug(slugify(e.target.value));
+                }}
+                className="admin-editor-input mt-1 font-ui"
+                placeholder="the-road-not-taken"
                 required
               />
             </div>
@@ -168,7 +218,7 @@ const PoemEditor = ({ poem, onSave, onCancel, saving }: PoemEditorProps) => {
               <Button
                 type="button"
                 variant="outline"
-                onClick={onCancel}
+                onClick={handleCancel}
                 className="font-ui border-amber-100/30 bg-slate-900/25 text-amber-50 hover:bg-slate-900/45"
               >
                 Cancel
@@ -176,6 +226,19 @@ const PoemEditor = ({ poem, onSave, onCancel, saving }: PoemEditorProps) => {
             </div>
           </form>
         </div>
+
+        <ConfirmModal
+          open={showDiscardConfirm}
+          title="Discard changes?"
+          description="You have unsaved changes in the editor. If you leave now, your changes will be lost."
+          confirmLabel="Discard"
+          cancelLabel="Continue editing"
+          onCancel={() => setShowDiscardConfirm(false)}
+          onConfirm={() => {
+            setShowDiscardConfirm(false);
+            onCancel();
+          }}
+        />
       </div>
     </div>
   );

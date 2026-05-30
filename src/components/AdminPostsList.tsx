@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { type Poem } from "@/services/poems";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ConfirmModal } from "@/components/Modals";
 import { Feather, Plus, Edit, Trash2, BookText, CalendarDays } from "lucide-react";
 
 interface AdminPostsListProps {
@@ -12,6 +14,8 @@ interface AdminPostsListProps {
 }
 
 const AdminPostsList = ({ poems, isLoading, onNew, onEdit, onDelete }: AdminPostsListProps) => {
+  const [poemToDelete, setPoemToDelete] = useState<Poem | null>(null);
+
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -87,9 +91,7 @@ const AdminPostsList = ({ poems, isLoading, onNew, onEdit, onDelete }: AdminPost
               </Button>
               <Button
                 variant="outline"
-                onClick={() => {
-                  if (confirm("Delete this poem?")) onDelete(poem.id);
-                }}
+                onClick={() => setPoemToDelete(poem)}
                 className="border-rose-300/25 bg-rose-400/10 font-ui text-rose-100 hover:bg-rose-400/20"
               >
                 <Trash2 className="h-4 w-4" /> Delete
@@ -98,6 +100,23 @@ const AdminPostsList = ({ poems, isLoading, onNew, onEdit, onDelete }: AdminPost
           </div>
         </div>
       ))}
+      <ConfirmModal
+        open={Boolean(poemToDelete)}
+        title="Delete this poem?"
+        description={
+          poemToDelete
+            ? `This will permanently remove "${poemToDelete.title}" and cannot be undone.`
+            : "This action cannot be undone."
+        }
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        onCancel={() => setPoemToDelete(null)}
+        onConfirm={() => {
+          if (!poemToDelete) return;
+          onDelete(poemToDelete.id);
+          setPoemToDelete(null);
+        }}
+      />
     </div>
   );
 };

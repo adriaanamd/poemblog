@@ -5,10 +5,9 @@ import {
   createPoem,
   updatePoem,
   deletePoem,
-  checkAdmin,
-  logout,
   type Poem,
-} from "@/lib/api";
+} from "@/services/poems";
+import { checkAdmin, logout } from "@/services/auth";
 import AdminLogin from "@/components/AdminLogin";
 import PoemEditor from "@/components/PoemEditor";
 import AdminPostsList from "@/components/AdminPostsList";

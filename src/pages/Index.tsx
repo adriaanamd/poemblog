@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchPoems, type Poem } from "@/lib/api";
+import { fetchPoems, type Poem } from "@/services/poems";
 import { Link } from "react-router-dom";
 import { ArrowRight, Feather, Menu } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";

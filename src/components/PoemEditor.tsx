@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
-import { type Poem, uploadPoemImage } from "@/lib/api";
+import { type Poem } from "@/services/poems";
+import { uploadPoemImage } from "@/services/storage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

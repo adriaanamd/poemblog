@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { loginAdmin } from "@/lib/api";
+import { loginAdmin } from "@/services/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

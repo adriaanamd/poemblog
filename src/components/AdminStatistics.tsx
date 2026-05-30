@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchPoemStats } from "@/lib/api";
-import { type Poem } from "@/lib/api";
+import { fetchPoemStats, type Poem } from "@/services/poems";
 import { BookOpen, Eye, FileEdit, TrendingUp, Clock3 } from "lucide-react";
 import {
   Area,

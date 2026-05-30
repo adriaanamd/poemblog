@@ -1,4 +1,4 @@
-import { type Poem } from "@/lib/api";
+import { type Poem } from "@/services/poems";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Feather, Plus, Edit, Trash2, BookText, CalendarDays } from "lucide-react";

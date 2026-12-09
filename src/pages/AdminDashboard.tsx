@@ -24,28 +24,23 @@ const AdminDashboard = () => {
 
   const { data: poems, isLoading } = useQuery<Poem[]>({ queryKey: ["admin-poems"], queryFn: () => fetchPoems(true), enabled: isAdmin === true });
 
-  const invalidate = () => {
-    queryClient.invalidateQueries({ queryKey: ["admin-poems"] });
-    queryClient.invalidateQueries({ queryKey: ["poems"] });
-    queryClient.invalidateQueries({ queryKey: ["poem"] });
-    queryClient.invalidateQueries({ queryKey: ["poem-stats"] });
-  };
+  const refreshAllData = () => queryClient.invalidateQueries();
 
   const createMutation = useMutation({
     mutationFn: (poem: Partial<Poem>) => createPoem(poem),
-    onSuccess: () => { invalidate(); setShowEditor(false); toast.success("Poem created."); },
+    onSuccess: () => { refreshAllData(); setShowEditor(false); toast.success("Poem created."); },
     onError: (error) => toast.error(error instanceof Error ? error.message : "Failed to create poem"),
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, ...poem }: Partial<Poem> & { id: string }) => updatePoem(id, poem),
-    onSuccess: () => { invalidate(); setEditingPoem(null); setShowEditor(false); toast.success("Poem updated."); },
+    onSuccess: () => { refreshAllData(); setEditingPoem(null); setShowEditor(false); toast.success("Poem updated."); },
     onError: (error) => toast.error(error instanceof Error ? error.message : "Failed to update poem"),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deletePoem(id),
-    onSuccess: () => { invalidate(); toast.success("Poem deleted."); },
+    onSuccess: () => { refreshAllData(); toast.success("Poem deleted."); },
     onError: (error) => toast.error(error instanceof Error ? error.message : "Failed to delete poem"),
   });
 

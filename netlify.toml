@@ -9,3 +9,6 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+[functions."keep-alive"]
+  schedule = "0 */6 * * *"

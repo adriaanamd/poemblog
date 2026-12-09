@@ -41,6 +41,18 @@ Set these in Site configuration -> Environment variables:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
 
+The site also includes a scheduled `keep-alive` function. It runs every six
+hours on published deploys and makes a read-only query against `public.poems`
+so that the Supabase project receives database activity. The function can use
+the existing `VITE_...` variables, or these optional server-side aliases can be
+configured instead:
+
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
+
+The function uses only the publishable key; never put a Supabase service-role
+key in Netlify environment variables for this purpose.
+
 ### Deploy steps
 
 1. Push this repository to GitHub.

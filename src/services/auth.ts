@@ -21,6 +21,20 @@ export async function loginAdmin(email: string, password: string) {
   return data;
 }
 
+export async function requestPasswordReset(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/reset-password`,
+  });
+
+  if (error) throw error;
+}
+
+export async function updatePassword(password: string) {
+  const { error } = await supabase.auth.updateUser({ password });
+
+  if (error) throw error;
+}
+
 export async function checkAdmin(): Promise<boolean> {
   const { data: sessionData } = await supabase.auth.getSession();
   if (!sessionData.session) return false;

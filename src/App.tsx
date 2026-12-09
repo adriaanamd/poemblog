@@ -10,6 +10,7 @@ import PoemPage from "./pages/PoemPage.tsx";
 import AdminDashboard from "./pages/AdminDashboard.tsx";
 import LoadingPage from "./pages/LoadingPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import ResetPassword from "./pages/ResetPassword.tsx";
 
 installNetworkActivityTracker();
 
@@ -26,6 +27,7 @@ const AppShell = () => {
             <Route path="/" element={<Index />} />
             <Route path="/poem/:slug" element={<PoemPage />} />
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

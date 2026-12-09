@@ -92,6 +92,11 @@ const AdminLogin = ({ onLogin }: AdminLoginProps) => {
                 </button>
               </div>
             </div>
+            <div className="flex justify-end">
+              <Link to="/reset-password" className="font-ui text-sm text-primary underline-offset-4 hover:underline">
+                Forgot password?
+              </Link>
+            </div>
             {error && <p className="text-destructive text-sm font-ui">{error}</p>}
             <Button type="submit" disabled={loading} className="w-full h-11 font-ui tracking-wide">
               {loading ? "Signing in..." : "Sign In"}

@@ -53,6 +53,19 @@ configured instead:
 The function uses only the publishable key; never put a Supabase service-role
 key in Netlify environment variables for this purpose.
 
+### Admin password recovery
+
+The admin login includes a password recovery link at `/reset-password`. Add
+your deployed redirect URL to Supabase Dashboard -> Authentication -> URL
+Configuration -> Redirect URLs, for example:
+
+```text
+https://your-site.netlify.app/reset-password
+```
+
+Supabase sends the recovery email, and the app completes the password change
+after the link redirects back to that page.
+
 ### Deploy steps
 
 1. Push this repository to GitHub.

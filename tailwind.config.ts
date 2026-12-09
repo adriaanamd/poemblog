@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        heading: ['Playfair Display', 'serif'],
-        body: ['Lora', 'serif'],
-        ui: ['Inter', 'sans-serif'],
+        heading: ['Fraunces', 'Georgia', 'serif'],
+        body: ['Fraunces', 'Georgia', 'serif'],
+        ui: ['Epilogue', 'Arial', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

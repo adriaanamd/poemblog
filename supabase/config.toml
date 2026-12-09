@@ -1,1 +1,7 @@
 project_id = "calyjymfauvabjzquydi"
+
+[functions.poems]
+verify_jwt = false
+
+[functions.auth]
+verify_jwt = false
